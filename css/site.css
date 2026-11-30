@@ -124,6 +124,8 @@ h3{font-size:1.2rem}
 .grid--2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
 .grid--3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
 .grid--4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.grid--5{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem}
+.grid--5>*{flex:0 1 calc(33.333% - 1rem)}
 
 /* Cards */
 .card{background:var(--w);border:1px solid var(--b);border-radius:var(--rl);padding:2rem 1.75rem;transition:var(--tr)}
@@ -379,12 +381,12 @@ h3{font-size:1.2rem}
   .split{grid-template-columns:minmax(0,1fr);gap:2.5rem}
   .trust__in{grid-template-columns:1fr 1fr}
   .grid--4{grid-template-columns:1fr 1fr}
-  .grid--3{grid-template-columns:1fr 1fr}
+  .grid--3{grid-template-columns:1fr 1fr}.grid--5>*{flex-basis:calc(50% - .75rem)}
   .footer__grid{grid-template-columns:1fr 1fr}
   .team-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:720px){
-  .grid--2,.grid--3,.grid--4{grid-template-columns:1fr}
+  .grid--2,.grid--3,.grid--4{grid-template-columns:1fr}.grid--5>*{flex-basis:100%}
   .trust__in{grid-template-columns:1fr}
   .team-grid{grid-template-columns:1fr}
   .footer__grid{grid-template-columns:1fr}
