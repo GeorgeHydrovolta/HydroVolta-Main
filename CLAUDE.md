@@ -8,11 +8,16 @@ A second repo (`josbrik/HydroVolta`) exists on the same machine and is **not** l
 Deployment: static site, no build step. Cloudflare Pages auto-deploys every push to `main`.
 A push is a publish. There is no staging. Deploys take roughly 30–60 seconds.
 
-Last full audit: 2026-09-23. Last updated: 2026-11-08 (the Portuguese site, the
-bare-`<option>` CRM trap, and the deploy that reached GitHub without reaching
-Cloudflare). The 2026-11-07 pass re-checked the file inventory and config table
-against the repo and the live site; several items listed as open had already
-been fixed.
+Last full audit: 2026-09-23. Last updated: **2026-11-30** — every count in this
+file recounted against the repo, lead routing written down (§2b), and
+`scripts/check_language.py` added so a translated page can be verified rather
+than eyeballed. Earlier: 2026-11-08 (the Portuguese site, the bare-`<option>`
+CRM trap, the deploy that reached GitHub without reaching Cloudflare);
+2026-11-07 (file inventory and config table re-checked).
+
+**This file is the handoff.** Nothing a session needs lives in a chat log. If
+this repository moves to another machine, account or organisation, a clone plus
+`gh auth login` is the whole migration — everything else is written down here.
 
 ---
 
@@ -50,11 +55,17 @@ the one approved Arabic page — 14 URLs.
 ### Shared elements — there is no templating
 
 Nav, topbar and footer are **hand-copied into every page**. There are no includes,
-no partials, no build step. The repo holds 70 HTML files: 16 in the root, 53 under
-the language prefixes (13 each for `fr`, `nl`, `es`, `ar`, plus `pt/index.html`),
-and one vendored `pdfjs/web/viewer.html` that is not a site page. So a nav or
-footer change is a **69-file edit** — do it in one scripted pass and verify all 69,
-or don't start.
+no partials, no build step. The repo holds **82 HTML files**: 16 in the root, 65
+under the language prefixes (13 each for `fr`, `nl`, `es`, `ar`, `pt`), and one
+vendored `pdfjs/web/viewer.html` that is not a site page. So a nav or footer
+change is an **81-file edit** — do it in one scripted pass and verify all 81,
+or don't start. Counted 2026-11-30; recount rather than trust this number, it
+has been wrong before:
+
+```bash
+git ls-files '*.html' | wc -l            # 82
+git grep -l 'id="lang-menu"' -- '*.html' | wc -l   # 81 site pages
+```
 
 The language switcher and the hreflang tags are the exception: those are
 generated. See "Languages" below, and never hand-edit a switcher block.
@@ -64,7 +75,7 @@ generated. See "Languages" below, and never hand-edit a switcher block.
 - `js/site.js` — behaviour only: mobile nav, scroll reveal (`.rv`), hero slideshow,
   auto year (`[data-year]`), active-nav highlight, cookie banner.
 - `js/manual.js` — manual page only.
-- **Main nav**, identical on all 69 site pages: Home · How it Works ·
+- **Main nav**, identical on all 81 site pages: Home · How it Works ·
   Applications · Projects · Systems · About · Get in Touch. Verified 2026-11-07 by
   diffing every page's nav against `index.html` — zero differences.
   `brine-valorization.html`'s stale 10-item nav is **fixed**.
@@ -123,9 +134,22 @@ not hand-copied. Everything about languages is decided in one file:
   language reachable by a visitor; **APPROVED** is what drops `noindex`, adds
   the sitemap entry and allows hreflang. French is in the menu and not approved.
 - `scripts/build_lang_chrome.py` — rewrites the switcher and the hreflang block
-  in all 33 HTML files from that list. Run it after any edit to `languages.py`.
+  in all 81 site pages from that list. Run it after any edit to `languages.py`.
 - `scripts/mark_en_downloads.py` — labels English-only PDFs "(EN)" on
   non-English pages. Idempotent; re-run after each new language is built.
+- `scripts/check_language.py` — **run this after touching any translated page.**
+  `python scripts/check_language.py` checks all 65; add a code (`… pt nl`) for
+  one. Exit status is 1 on any failure, so it can gate a commit. It compares
+  each page with its English source: structure, `lang`/`dir`/`og:locale`,
+  canonical, the noindex-until-approved invariant, hreflang only when approved,
+  one `<h1>`, `data-page`, comment and CLAIM-marker counts, JSON-LD validity
+  and `@id` prefix, form field names, **every option carrying its English
+  value**, and leftover English in visible text. A language's irrigation page
+  is skipped for the comparisons that need an English twin, because it is that
+  language's own ad landing page rather than a translation.
+
+  What it cannot do is read the language. That is what a native reviewer is
+  for, and why `APPROVED` is a separate gate from `IN_MENU`.
 
 **Flags are inline SVG, not emoji**, in the `FLAG` table in
 `build_lang_chrome.py`. Emoji flags are not an option: Windows ships no
@@ -235,7 +259,7 @@ selected cases") — keep those hedges when reusing a claim.
 | GTM container | `GTM-5XJF94PN` |
 | GA4 measurement ID | `G-QYSVYFR8VR` |
 | Google Ads account | `523-238-1827` |
-| Form backend | Formspree, `https://formspree.io/f/mnjyqrge` |
+| Form backend | **`functions/api/assessment.js`**, the site's own Pages Function |
 
 **GTM is the only tag on the site.** There is no `gtag.js` anywhere and none
 should be added — GA4 is configured inside the GTM container, not in the repo.
@@ -243,9 +267,8 @@ The inline `gtag()` function in each page's head is the Consent Mode dataLayer
 shim, which is a different thing from gtag.js.
 
 **Where the IDs live.** `GTM-5XJF94PN` is inlined in the `<head>` and in the
-`<noscript>` of **every HTML file** (14 at time of writing, including the
-untracked `nitrate-removal.html` draft). Changing the container ID means editing
-all of them — do it with a scripted pass and assert the match count. The GA4 ID
+`<noscript>` of **all 81 site pages** (counted 2026-11-30). Changing the
+container ID means editing all of them — do it with a scripted pass and assert the match count. The GA4 ID
 `G-QYSVYFR8VR` does **not** appear in the repo at all; it lives only in GTM.
 
 **Order is load-bearing.** In every page the Consent Mode v2 default block must
@@ -257,7 +280,7 @@ come after it.
 **Consent defaults** are `denied` for `ad_storage`, `ad_user_data`,
 `ad_personalization` and `analytics_storage`, with `wait_for_update: 500`.
 
-**Lead event.** On a successful Formspree submit, before `#form-success` is
+**Lead event.** On a successful submit, before `#form-success` is
 revealed, `js`-side code pushes
 `{event:'generate_lead', form_name:<the form's id>, page_path:location.pathname}`.
 Each landing page form carries its own id so `form_name` distinguishes them.
@@ -274,6 +297,53 @@ published on any page.
 form on the page, so each lead reaches the CRM with its source. All storage
 access is wrapped in try/catch; private-mode failures degrade to no attribution
 rather than a broken form.
+
+---
+
+## 2b. Where lead data goes
+
+A submission hits `/api/assessment`, a Cloudflare Pages Function, which fans it
+out to exactly two places and **keeps nothing itself**. There is no database
+anywhere in this project — no KV namespace, no D1, no R2, no Durable Object.
+
+| destination | what lands there |
+|---|---|
+| **Zoho CRM** | the Lead record — `functions/_lib/zoho.js` |
+| **Email via ZeptoMail** | the same enquiry to `info@`, `sales@`, `george@` |
+
+**Zoho is reached by REST, not web-to-lead.** `POST https://www.zohoapis.com/crm/v6/Leads`,
+OAuth refreshed at `https://accounts.zoho.com/oauth/v2/token`. **US data centre**
+(`zoho.com`, not `.eu`), CRM Plus, **org499597846**. No org ID is sent: the API
+takes it from the token's account, which is why a token minted in the `.eu`
+console fails rather than writing to the wrong org.
+
+All 14 custom Lead fields exist and were verified. `Website` is in `Lead_Source`.
+`gclid` maps to `Google_Click_ID`, because Zoho reserves GCLID as a system
+keyword. Over-length values are clipped to the column width with the full text
+kept in Description. The consent timestamp is stamped server-side. If Zoho
+refuses a record the email still goes, carrying `[CRM FAILED]` and Zoho's own
+reason — the visitor never sees a failure.
+
+**The CRM connector is read-only and that is deliberate** — `executeCOQLQuery`,
+`getFields`, `getModules`, and nothing else. Deleting or editing a record is
+George's action in the CRM UI. The deployed Function writes leads *as the site*,
+which is a different thing from a session having write access.
+
+**Known data debt.** Leads created before 2026-11-08 from the Spanish, Dutch and
+Arabic forms hold *localised* strings in `water_source` and `country`, because of
+the bare-`<option>` bug in the gotchas below. The code fix does not repair
+existing rows. Two test leads from 6 November — `1923054000004067001` and
+`1923054000004068001`, both with `Company` starting `TEST - ` — were still
+present at the last check.
+
+**Credentials live only in Cloudflare environment variables**, never in this
+repo: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`,
+`ZEPTOMAIL_TOKEN`, `TURNSTILE_SECRET`, `MAIL_TO`.
+
+**Third parties that can receive data:** Zoho (CRM and mail), Cloudflare
+Turnstile, and — only after marketing consent — `snap.licdn.com` and
+`connect.facebook.net`. `/privacy` describes this accurately, including that
+enquiries are "not stored by a third-party form service".
 
 ---
 
@@ -358,6 +428,16 @@ that one push to `main` was simply not picked up. Two things this teaches:
   deployment exists for the merge, the top of the list is the *previous* commit,
   and retrying it rebuilds that one and changes nothing. The fix is a fresh push
   to `main`, which is a new merge commit — not a retry.
+
+**A red build in a Worker view is not a broken deploy.** Through 2026-11-07 the
+Cloudflare dashboard showed `hydrovolta-main > Production > Latest build failed`,
+failing at `npx wrangler versions upload`. That was a **Worker** project pointed
+at this repository, and the repo has no `wrangler.toml`, so there was nothing to
+upload. hydrovolta.com is served by **Pages**, which was deploying correctly
+throughout. The Worker project was deleted on 2026-11-07 after its Domains tab
+was confirmed empty. If something similar reappears: do not "fix" it by adding
+`wrangler.toml` or a Function — that is Cloudflare configuration, which needs
+George. To check whether a change is live, curl the live URL, not the dashboard.
 
 **Verify rendered output, not just curl.** A page can return the right status and
 the right HTML and still be visibly broken. Serve locally and check in the
@@ -478,7 +558,7 @@ enough or a dedicated treatment is still wanted.
 Three of the four listed in the September audit were fixed without this file
 being updated. Re-checked against the repo on 2026-11-07:
 
-1. ~~`brine-valorization.html`'s stale 10-item nav~~ — **fixed.** All 69 site
+1. ~~`brine-valorization.html`'s stale 10-item nav~~ — **fixed.** All 81 site
    pages now carry the identical 7-item nav.
 2. ~~`/contact` and `/contact-us` both indexable~~ — **fixed.** `contact-us.html`
    was removed on 2026-10-02 and both spellings 301 to `/contact`.
