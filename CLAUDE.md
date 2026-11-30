@@ -732,6 +732,16 @@ They are not negotiable and not per-task; they hold for every session.
     unless George explicitly asks.
 14. **Stop and ask** if a task needs production deployment, billing, DNS,
     secrets, or Google Ads publishing.
+15. **Never merge or deploy until George replies &ldquo;deploy&rdquo;.**
+    Not &ldquo;looks good&rdquo;, not silence, not an approval of the diff.
+    The word is the gate. Showing a preview is not permission to ship it.
+16. **Images: no external photographs, no competitor images or branding, and
+    no AI-generated images of Hydrovolta equipment or sites.** Use only
+    existing Hydrovolta assets already in `images/`. If a page needs a photo
+    that does not exist, **list the required photo and where it would go, and
+    ask** &mdash; do not source, generate or substitute one. A rendering of
+    equipment Hydrovolta has not built is a claim about the product, not a
+    decoration.
 
 No Claude session has Cloudflare access &mdash; no dashboard, no DNS, no
 variables, no secrets, no billing. Retrying a deployment and setting or
