@@ -500,27 +500,45 @@ Remaining: `/?p=123`-style URLs still return 200, which is *correct* — that is
 homepage with a query string, and its canonical consolidates it. Not fixable by
 path rules.
 
-### 2. Homepage headline — **DONE** (2026-09-24)
+### 2. Homepage message — **REWRITTEN** (2026-11-30)
 
-Was capability-led: *"Turn difficult groundwater into a reliable water supply at up
-to 98% recovery."* Now leads with the problem (commits `8fe1c4e`, `facc71f`):
+The homepage now leads on identity rather than a capability or a single
+contaminant. Current H1:
 
-> **Nitrate above the limit. Minerals your water still needs.**
+> **Groundwater is too valuable to waste.**
 
-Lead paragraph: *"Reverse osmosis strips both. SonixED™ removes nitrate selectively
-while retaining calcium and magnesium — so the output needs no remineralisation.
-In active pilot with Perth Water Corporation across three utility sites, and a
-project pipeline across four continents."*
+Eyebrow **The Groundwater Specialists**, then: *"We make difficult groundwater
+usable — salty, nitrate-rich, scaling, or with brine that has nowhere to go."*
+and *"Delivered in a standard SalinBloc™ container: factory-tested, plug and
+play, ready to run."*
 
-Constraint card 01's heading was changed from "Nitrate above the limit. Minerals
-still needed." (which the new H1 duplicated) to **"RO solves one problem and
-creates another."** — which also makes cards 01/02/03 a parallel set.
+The four problems the page is organised around are **salinity (saline aquifers
+and seawater intrusion), nitrate, scaling, and brine with nowhere to go**. The
+three constraint cards are written as the customer's symptom, not ours: *"Your
+well is too salty or fails nitrate limits."*, *"Your treatment keeps
+scaling."*, *"Your brine has nowhere to go."*
 
-The `<title>` tag was **deliberately left unchanged** so any search movement is
-attributable to the H1 alone. Revisit separately.
+**The `<title>` is no longer frozen.** It was held unchanged through 2026 so
+search movement could be attributed to the H1 alone; that experiment is over
+and the title now carries the positioning:
+*Groundwater Treatment Specialists, Plug-and-Play Containers | Hydrovolta*.
 
-The new lead dropped the brine valorization mention from the hero; it remains via
-card 03 and two process-diagram hotspots.
+**Words this copy must not use**, set by George: *certified*, *zero brine*,
+*guaranteed*, *unique*, *project-engineered*, and the old line *"the same
+technology works on other brackish water"*. Write the customer's pain, not
+company plans — no roadmap, no strategy, no "we will".
+
+**The process diagram's artwork is text-free.** Every label on it is an HTML
+hotspot (`hwf__zone`, positioned with `--x`/`--y`), so diagram wording can be
+edited freely without the image disagreeing. Verified by opening
+`images/diagram/flow-art.webp`: the only text in it is the brand on the
+container.
+
+Earlier history, kept because it explains the card headings: the page was
+capability-led until 2026-09-24 (*"Turn difficult groundwater into a reliable
+water supply at up to 98% recovery."*), then nitrate-led
+(*"Nitrate above the limit. Minerals your water still needs."*, commits
+`8fe1c4e`, `facc71f`), then the brackish-recovery H1 replaced by this rewrite.
 
 ### 3. Dedicated nitrate page — **DONE** (shipped; verified 2026-11-07)
 
